@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.therapyflow.domain.model.Patient
 import com.example.therapyflow.domain.model.TherapySession
+import com.example.therapyflow.domain.util.formatBrazilianPhone
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -231,7 +232,7 @@ private fun OverduePatientRow(patient: Patient) {
         ) {
             Text(text = patient.name, style = MaterialTheme.typography.titleSmall)
             Text(
-                text = patient.phone.ifBlank { patient.email.ifBlank { "Contato nao informado" } },
+                text = formatBrazilianPhone(patient.phone).ifBlank { patient.email.ifBlank { "Contato nao informado" } },
                 style = MaterialTheme.typography.bodyMedium
             )
         }

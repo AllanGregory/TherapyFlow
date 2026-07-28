@@ -3,13 +3,14 @@ package com.example.therapyflow.domain.usecase
 import com.example.therapyflow.domain.model.Patient
 import com.example.therapyflow.domain.model.SessionPaymentStatus
 import com.example.therapyflow.domain.model.TherapySession
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
 class BuildWhatsAppMessagesUseCase {
     fun individual(patient: Patient?, fallbackPhone: String, message: String): WhatsAppMessageDraft? {
-        val phone = patient?.phone?.digitsOnly() ?: fallbackPhone.digitsOnly()
+        val phone = normalizeBrazilianPhone(patient?.phone ?: fallbackPhone)
         val name = patient?.name ?: "Paciente"
         if (phone.isBlank() || message.isBlank()) return null
 
@@ -32,7 +33,7 @@ class BuildWhatsAppMessagesUseCase {
             .filter { startOfDay(it.date) == todayStart }
             .mapNotNull { session ->
                 val patient = patientsById[session.patientId] ?: return@mapNotNull null
-                val phone = patient.phone.digitsOnly()
+                val phone = normalizeBrazilianPhone(patient.phone)
                 if (phone.isBlank()) return@mapNotNull null
 
                 WhatsAppMessageDraft(
@@ -59,7 +60,7 @@ class BuildWhatsAppMessagesUseCase {
             .filter { it.paymentStatus == SessionPaymentStatus.PENDING && it.date <= limitDate }
             .mapNotNull { session ->
                 val patient = patientsById[session.patientId] ?: return@mapNotNull null
-                val phone = patient.phone.digitsOnly()
+                val phone = normalizeBrazilianPhone(patient.phone)
                 if (phone.isBlank()) return@mapNotNull null
 
                 WhatsAppMessageDraft(
@@ -68,10 +69,6 @@ class BuildWhatsAppMessagesUseCase {
                     message = "Ola, ${patient.name}. Identificamos uma pendencia referente ao atendimento de ${dateFormat.format(session.date)} no valor de ${formatMoney(session.priceInCents)}."
                 )
             }
-    }
-
-    private fun String.digitsOnly(): String {
-        return filter { it.isDigit() }
     }
 
     private fun startOfDay(value: Long): Long {

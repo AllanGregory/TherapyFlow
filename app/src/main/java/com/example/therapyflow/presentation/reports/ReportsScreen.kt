@@ -26,6 +26,7 @@ import com.example.therapyflow.domain.model.Psychologist
 import com.example.therapyflow.domain.model.ReportSummary
 import com.example.therapyflow.domain.model.Workspace
 import com.example.therapyflow.ui.components.EmptyStateText
+import com.example.therapyflow.ui.components.MaskedOutlinedTextField
 import com.example.therapyflow.ui.components.SelectorCard
 import java.util.Locale
 
@@ -196,19 +197,19 @@ private fun PeriodCard(
             modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = startDate,
                 onValueChange = onStartDateChanged,
                 modifier = Modifier.weight(1f),
-                label = { Text("Início") },
-                singleLine = true
+                label = "Início",
+                placeholder = "dd/MM/aaaa"
             )
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = endDate,
                 onValueChange = onEndDateChanged,
                 modifier = Modifier.weight(1f),
-                label = { Text("Fim") },
-                singleLine = true
+                label = "Fim",
+                placeholder = "dd/MM/aaaa"
             )
         }
     }

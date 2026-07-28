@@ -30,7 +30,7 @@ import com.example.therapyflow.data.entity.WorkspaceEntity
         ScheduleBlockEntity::class,
         WhatsAppScheduleEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TherapyFlow" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.TherapyFlow" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:navigationBarColor">@color/therapyflow_splash_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.TherapyFlow.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/therapyflow_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/therapyflow_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.TherapyFlow</item>
+    </style>
 </resources>

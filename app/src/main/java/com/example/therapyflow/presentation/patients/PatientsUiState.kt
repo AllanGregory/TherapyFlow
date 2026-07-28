@@ -18,5 +18,8 @@ data class PatientsUiState(
     val address: String = "",
     val birthDate: String = "",
     val notes: String = "",
+    val patientPendingActivationCodeRegeneration: Patient? = null,
+    val generatedActivationCode: String? = null,
+    val successMessage: String? = null,
     val errorMessage: String? = null
 )

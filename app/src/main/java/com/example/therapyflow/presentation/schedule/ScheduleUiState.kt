@@ -17,7 +17,7 @@ data class ScheduleUiState(
     val selectedWorkspace: Workspace? = null,
     val selectedPsychologist: Psychologist? = null,
     val date: String = "",
-    val availabilityWeekday: String = "1",
+    val selectedAvailabilityWeekdays: Set<Int> = setOf(1),
     val availabilityStart: String = "08:00",
     val availabilityEnd: String = "18:00",
     val availabilityDuration: String = "50",

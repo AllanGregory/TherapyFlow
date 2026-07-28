@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.therapyflow.domain.model.Psychologist
 import com.example.therapyflow.domain.model.Workspace
+import com.example.therapyflow.domain.util.formatBrazilianPhone
+import com.example.therapyflow.ui.components.PhoneOutlinedTextField
 
 @Composable
 fun WorkspaceScreen(
@@ -171,12 +173,12 @@ private fun WorkspaceContent(
                         label = { Text("E-mail") },
                         singleLine = true
                     )
-                    OutlinedTextField(
+                    PhoneOutlinedTextField(
                         value = uiState.psychologistPhone,
                         onValueChange = onPsychologistPhoneChanged,
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Telefone") },
-                        singleLine = true
+                        label = "Telefone",
+                        placeholder = "(00) 00000-0000"
                     )
                     OutlinedTextField(
                         value = uiState.psychologistDocument,
@@ -267,6 +269,10 @@ private fun PsychologistRow(
             )
             Text(
                 text = psychologist.email.ifBlank { "E-mail não informado" },
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = formatBrazilianPhone(psychologist.phone).ifBlank { "Telefone não informado" },
                 style = MaterialTheme.typography.bodyMedium
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

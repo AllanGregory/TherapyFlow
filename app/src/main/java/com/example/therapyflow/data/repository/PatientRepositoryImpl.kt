@@ -26,6 +26,21 @@ class PatientRepositoryImpl(
         return patientDao.findById(id)?.toDomain()
     }
 
+    override suspend fun findByEmail(email: String): Patient? {
+        return patientDao.findByEmail(email)?.toDomain()
+    }
+
+    override suspend fun findByEmailAndActivationCode(email: String, activationCode: String): Patient? {
+        return patientDao.findByEmailAndActivationCode(
+            email = email,
+            activationCode = activationCode
+        )?.toDomain()
+    }
+
+    override suspend fun hasActivationCode(activationCode: String): Boolean {
+        return patientDao.countByActivationCode(activationCode) > 0
+    }
+
     override suspend fun save(patient: Patient): Long {
         return patientDao.insert(patient.toEntity())
     }
@@ -45,7 +60,11 @@ class PatientRepositoryImpl(
             cpf = cpf,
             birthDate = birthDate,
             address = address,
-            notes = notes
+            notes = notes,
+            activationStatus = activationStatus,
+            activationCode = activationCode,
+            activationCodeCreatedAt = activationCodeCreatedAt,
+            activatedAt = activatedAt
         )
     }
 }

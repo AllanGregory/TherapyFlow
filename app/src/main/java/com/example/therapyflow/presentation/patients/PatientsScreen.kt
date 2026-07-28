@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,10 +19,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.example.therapyflow.domain.model.Patient
+import com.example.therapyflow.domain.model.PatientActivationStatus
 import com.example.therapyflow.domain.model.Psychologist
 import com.example.therapyflow.domain.model.Workspace
+import com.example.therapyflow.domain.util.formatBrazilianPhone
+import com.example.therapyflow.ui.components.MaskedOutlinedTextField
+import com.example.therapyflow.ui.components.PhoneOutlinedTextField
 import com.example.therapyflow.ui.components.SelectorCard
 
 @Composable
@@ -45,6 +52,9 @@ fun PatientsScreen(
         onSavePatient = viewModel::savePatient,
         onEditPatient = viewModel::editPatient,
         onDeletePatient = viewModel::deletePatient,
+        onRequestActivationCodeRegeneration = viewModel::requestActivationCodeRegeneration,
+        onCancelActivationCodeRegeneration = viewModel::cancelActivationCodeRegeneration,
+        onConfirmActivationCodeRegeneration = viewModel::confirmActivationCodeRegeneration,
         modifier = modifier
     )
 }
@@ -64,8 +74,13 @@ private fun PatientsContent(
     onSavePatient: () -> Unit,
     onEditPatient: (Patient) -> Unit,
     onDeletePatient: (Patient) -> Unit,
+    onRequestActivationCodeRegeneration: (Patient) -> Unit,
+    onCancelActivationCodeRegeneration: () -> Unit,
+    onConfirmActivationCodeRegeneration: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val clipboardManager = LocalClipboardManager.current
+
     LazyColumn(
         modifier = modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -128,13 +143,67 @@ private fun PatientsContent(
             }
         }
 
+        uiState.successMessage?.let { message ->
+            item {
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        uiState.generatedActivationCode?.let { code ->
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Novo código de ativação: $code",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        TextButton(onClick = { clipboardManager.setText(AnnotatedString(code)) }) {
+                            Text("Copiar código")
+                        }
+                    }
+                }
+            }
+        }
+
         items(uiState.patients) { patient ->
             PatientRow(
                 patient = patient,
                 onEditPatient = onEditPatient,
-                onDeletePatient = onDeletePatient
+                onDeletePatient = onDeletePatient,
+                onRequestActivationCodeRegeneration = onRequestActivationCodeRegeneration
             )
         }
+    }
+
+    uiState.patientPendingActivationCodeRegeneration?.let { patient ->
+        AlertDialog(
+            onDismissRequest = onCancelActivationCodeRegeneration,
+            title = { Text("Gerar novo código?") },
+            text = {
+                Text(
+                    "O código atual de ${patient.name} será invalidado. " +
+                        "Somente o novo código poderá ser utilizado para ativar a conta."
+                )
+            },
+            confirmButton = {
+                Button(onClick = onConfirmActivationCodeRegeneration) {
+                    Text("Gerar novo código")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelActivationCodeRegeneration) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
 
@@ -166,12 +235,12 @@ private fun PatientForm(
                 label = { Text("Nome") },
                 singleLine = true
             )
-            OutlinedTextField(
+            PhoneOutlinedTextField(
                 value = uiState.phone,
                 onValueChange = onPhoneChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Telefone") },
-                singleLine = true
+                label = "Telefone",
+                placeholder = "(00) 00000-0000"
             )
             OutlinedTextField(
                 value = uiState.cpf,
@@ -194,13 +263,12 @@ private fun PatientForm(
                 label = { Text("Endereço") },
                 singleLine = true
             )
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = uiState.birthDate,
                 onValueChange = onBirthDateChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Data de nascimento") },
-                placeholder = { Text("dd/MM/aaaa") },
-                singleLine = true
+                label = "Data de nascimento",
+                placeholder = "dd/MM/aaaa"
             )
             OutlinedTextField(
                 value = uiState.notes,
@@ -223,7 +291,8 @@ private fun PatientForm(
 private fun PatientRow(
     patient: Patient,
     onEditPatient: (Patient) -> Unit,
-    onDeletePatient: (Patient) -> Unit
+    onDeletePatient: (Patient) -> Unit,
+    onRequestActivationCodeRegeneration: (Patient) -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -235,13 +304,29 @@ private fun PatientRow(
                 style = MaterialTheme.typography.titleSmall
             )
             Text(
-                text = patient.phone.ifBlank { "Telefone não informado" },
+                text = formatBrazilianPhone(patient.phone).ifBlank { "Telefone não informado" },
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
                 text = patient.email.ifBlank { "Email não informado" },
                 style = MaterialTheme.typography.bodyMedium
             )
+            Text(
+                text = "Status: ${patient.activationStatus}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            if (patient.activationStatus == PatientActivationStatus.PENDING) {
+                Text(
+                    text = "Código de ativação: ${patient.activationCode.orEmpty()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if (patient.activationStatus == PatientActivationStatus.PENDING) {
+                TextButton(onClick = { onRequestActivationCodeRegeneration(patient) }) {
+                    Text("Gerar novo código de ativação")
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { onEditPatient(patient) }) {
                     Text("Editar")

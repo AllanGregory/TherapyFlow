@@ -111,3 +111,69 @@
 ## Sprint 17
 
 [x] Correções UX e Máscaras
+
+---
+
+## Sprint 18
+
+[x] Correção de cursor nas máscaras
+
+---
+
+## Sprint 19
+
+[x] Ativação da conta do paciente
+
+---
+
+## Sprint 20
+
+[x] Seleção múltipla de dias na Agenda
+
+---
+
+## Sprint 21
+
+[x] Máscara centralizada de telefone
+
+---
+
+## Sprint 22
+
+[x] Padronização visual da navegação do Paciente
+
+---
+
+## Sprint 23
+
+[x] Regeneração do código de ativação do paciente
+
+---
+
+## Sprint 24
+
+[x] Identidade visual oficial
+
+---
+
+## Sprint 25
+
+[x] Ajustes de uso da identidade visual
+
+---
+
+## Sprint 26
+
+[x] Correção de tamanho e fundo da identidade visual
+
+---
+
+## Sprint 27
+
+[x] Ajuste do símbolo no cabeçalho e proporções visuais
+
+---
+
+## Sprint 28
+
+[x] Correção visual de Splash, Login e cabeçalho interno

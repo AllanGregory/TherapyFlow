@@ -1,13 +1,16 @@
 package com.example.therapyflow.domain.usecase
 
 import com.example.therapyflow.domain.model.Patient
+import com.example.therapyflow.domain.model.PatientActivationStatus
 import com.example.therapyflow.domain.repository.PatientRepository
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 class SavePatientUseCase(
-    private val patientRepository: PatientRepository
+    private val patientRepository: PatientRepository,
+    private val generatePatientActivationCodeUseCase: GeneratePatientActivationCodeUseCase
 ) {
     suspend operator fun invoke(
         workspaceId: Long,
@@ -35,20 +38,37 @@ class SavePatientUseCase(
             return SavePatientResult.Error("Informe o nome do paciente.")
         }
 
+        val normalizedEmail = email.trim()
+        if (normalizedEmail.isBlank()) {
+            return SavePatientResult.Error("Informe o e-mail do paciente.")
+        }
+
         val parsedBirthDate = parseBirthDate(birthDate)
             ?: return SavePatientResult.Error("Data de nascimento invalida. Use dd/MM/aaaa.")
+
+        val isNewPatient = currentPatient == null
+        val activationCode = if (isNewPatient) {
+            generatePatientActivationCodeUseCase()
+        } else {
+            currentPatient.activationCode
+        }
 
         val patient = Patient(
             id = currentPatient?.id ?: 0,
             workspaceId = workspaceId,
             psychologistId = psychologistId,
             name = normalizedName,
-            phone = phone.trim(),
-            email = email.trim(),
+            phone = normalizeBrazilianPhone(phone),
+            email = normalizedEmail,
             cpf = cpf.trim(),
             birthDate = parsedBirthDate,
             address = address.trim(),
-            notes = notes.trim()
+            notes = notes.trim(),
+            activationStatus = currentPatient?.activationStatus ?: PatientActivationStatus.PENDING,
+            activationCode = activationCode,
+            activationCodeCreatedAt = currentPatient?.activationCodeCreatedAt
+                ?: if (isNewPatient) System.currentTimeMillis() else null,
+            activatedAt = currentPatient?.activatedAt
         )
 
         patientRepository.save(patient)

@@ -20,6 +20,15 @@ interface PatientDao {
     @Query("SELECT * FROM patients WHERE id = :id LIMIT 1")
     suspend fun findById(id: Long): PatientEntity?
 
+    @Query("SELECT * FROM patients WHERE lower(email) = lower(:email) LIMIT 1")
+    suspend fun findByEmail(email: String): PatientEntity?
+
+    @Query("SELECT * FROM patients WHERE lower(email) = lower(:email) AND activationCode = :activationCode LIMIT 1")
+    suspend fun findByEmailAndActivationCode(email: String, activationCode: String): PatientEntity?
+
+    @Query("SELECT COUNT(*) FROM patients WHERE activationCode = :activationCode")
+    suspend fun countByActivationCode(activationCode: String): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(patient: PatientEntity): Long
 

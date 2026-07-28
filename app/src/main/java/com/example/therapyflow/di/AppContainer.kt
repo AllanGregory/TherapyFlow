@@ -3,6 +3,7 @@ package com.example.therapyflow.di
 import android.content.Context
 import androidx.room.Room
 import com.example.therapyflow.data.datasource.AppDatabase
+import com.example.therapyflow.data.datasource.MIGRATION_7_8
 import com.example.therapyflow.data.datasource.PixPreferencesDataSource
 import com.example.therapyflow.data.datasource.SettingsPreferencesDataSource
 import com.example.therapyflow.data.repository.AvailabilityRepositoryImpl
@@ -33,6 +34,8 @@ import com.example.therapyflow.domain.repository.WhatsAppScheduleRepository
 import com.example.therapyflow.domain.repository.WorkspaceRepository
 import com.example.therapyflow.domain.usecase.BuildReportSummaryUseCase
 import com.example.therapyflow.domain.usecase.BuildWhatsAppMessagesUseCase
+import com.example.therapyflow.domain.usecase.ActivatePatientAccountUseCase
+import com.example.therapyflow.domain.usecase.ChangePatientPasswordUseCase
 import com.example.therapyflow.domain.usecase.CreateBackupUseCase
 import com.example.therapyflow.domain.usecase.DeleteAvailabilityUseCase
 import com.example.therapyflow.domain.usecase.DeletePsychologistUseCase
@@ -45,6 +48,7 @@ import com.example.therapyflow.domain.usecase.ExportIrReceiptUseCase
 import com.example.therapyflow.domain.usecase.ExportReportCsvUseCase
 import com.example.therapyflow.domain.usecase.ExportReportPdfUseCase
 import com.example.therapyflow.domain.usecase.GenerateAgendaSlotsUseCase
+import com.example.therapyflow.domain.usecase.GeneratePatientActivationCodeUseCase
 import com.example.therapyflow.domain.usecase.GeneratePixCopyPasteUseCase
 import com.example.therapyflow.domain.usecase.LoginUseCase
 import com.example.therapyflow.domain.usecase.ObserveAvailabilitiesUseCase
@@ -59,6 +63,7 @@ import com.example.therapyflow.domain.usecase.ObserveScheduleBlocksUseCase
 import com.example.therapyflow.domain.usecase.ObserveTherapySessionsUseCase
 import com.example.therapyflow.domain.usecase.ObserveWhatsAppSchedulesUseCase
 import com.example.therapyflow.domain.usecase.ObserveWorkspacesUseCase
+import com.example.therapyflow.domain.usecase.RegeneratePatientActivationCodeUseCase
 import com.example.therapyflow.domain.usecase.SaveAvailabilityUseCase
 import com.example.therapyflow.domain.usecase.RestoreBackupUseCase
 import com.example.therapyflow.domain.usecase.SaveAppSettingsUseCase
@@ -80,7 +85,7 @@ class AppContainer(context: Context) {
         AppDatabase::class.java,
         "therapyflow.db"
     )
-        .fallbackToDestructiveMigration()
+        .addMigrations(MIGRATION_7_8)
         .build()
 
     val workspaceRepository: WorkspaceRepository = WorkspaceRepositoryImpl(
@@ -132,11 +137,16 @@ class AppContainer(context: Context) {
     val reportFileRepository: ReportFileRepository = ReportFileRepositoryImpl(appContext)
 
     private val authRepository: AuthRepository = AuthRepositoryImpl(
-        userDao = database.userDao()
+        userDao = database.userDao(),
+        patientDao = database.patientDao()
     )
 
     val loginUseCase: LoginUseCase = LoginUseCase(authRepository)
     val seedLoginUsersUseCase: SeedLoginUsersUseCase = SeedLoginUsersUseCase(authRepository)
+    val activatePatientAccountUseCase: ActivatePatientAccountUseCase = ActivatePatientAccountUseCase(
+        patientRepository = patientRepository,
+        userRepository = userRepository
+    )
 
     val observeWorkspacesUseCase: ObserveWorkspacesUseCase = ObserveWorkspacesUseCase(workspaceRepository)
     val saveWorkspaceUseCase: SaveWorkspaceUseCase = SaveWorkspaceUseCase(workspaceRepository)
@@ -153,8 +163,19 @@ class AppContainer(context: Context) {
         therapySessionRepository = therapySessionRepository,
         patientRepository = patientRepository
     )
-    val savePatientUseCase: SavePatientUseCase = SavePatientUseCase(patientRepository)
+    val generatePatientActivationCodeUseCase: GeneratePatientActivationCodeUseCase =
+        GeneratePatientActivationCodeUseCase(patientRepository)
+    val regeneratePatientActivationCodeUseCase: RegeneratePatientActivationCodeUseCase =
+        RegeneratePatientActivationCodeUseCase(
+            patientRepository = patientRepository,
+            generatePatientActivationCodeUseCase = generatePatientActivationCodeUseCase
+        )
+    val savePatientUseCase: SavePatientUseCase = SavePatientUseCase(
+        patientRepository = patientRepository,
+        generatePatientActivationCodeUseCase = generatePatientActivationCodeUseCase
+    )
     val deletePatientUseCase: DeletePatientUseCase = DeletePatientUseCase(patientRepository)
+    val changePatientPasswordUseCase: ChangePatientPasswordUseCase = ChangePatientPasswordUseCase(userRepository)
     val observeTherapySessionsUseCase: ObserveTherapySessionsUseCase = ObserveTherapySessionsUseCase(therapySessionRepository)
     val observeFinancialSummaryUseCase: ObserveFinancialSummaryUseCase = ObserveFinancialSummaryUseCase(therapySessionRepository)
     val saveTherapySessionUseCase: SaveTherapySessionUseCase = SaveTherapySessionUseCase(

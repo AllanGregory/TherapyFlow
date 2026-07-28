@@ -12,6 +12,7 @@ import com.example.therapyflow.domain.usecase.SavePsychologistResult
 import com.example.therapyflow.domain.usecase.SavePsychologistUseCase
 import com.example.therapyflow.domain.usecase.SaveWorkspaceResult
 import com.example.therapyflow.domain.usecase.SaveWorkspaceUseCase
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,7 +89,7 @@ class WorkspaceViewModel(
     }
 
     fun onPsychologistPhoneChanged(phone: String) {
-        _uiState.update { it.copy(psychologistPhone = phone, errorMessage = null) }
+        _uiState.update { it.copy(psychologistPhone = normalizeBrazilianPhone(phone), errorMessage = null) }
     }
 
     fun onPsychologistDocumentChanged(document: String) {
@@ -153,7 +154,7 @@ class WorkspaceViewModel(
                 editingPsychologist = psychologist,
                 psychologistName = psychologist.name,
                 psychologistEmail = psychologist.email,
-                psychologistPhone = psychologist.phone,
+                psychologistPhone = normalizeBrazilianPhone(psychologist.phone),
                 psychologistDocument = psychologist.document,
                 errorMessage = null
             )

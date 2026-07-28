@@ -1,6 +1,7 @@
 package com.example.therapyflow.domain.usecase
 
 import com.example.therapyflow.domain.model.User
+import com.example.therapyflow.domain.repository.AuthLoginResult
 import com.example.therapyflow.domain.repository.AuthRepository
 
 class LoginUseCase(
@@ -17,15 +18,13 @@ class LoginUseCase(
             return LoginResult.Error("Informe a senha.")
         }
 
-        val user = authRepository.login(
+        return when (val result = authRepository.login(
             email = normalizedEmail,
             password = password
-        )
-
-        return if (user != null) {
-            LoginResult.Success(user)
-        } else {
-            LoginResult.Error("E-mail ou senha invalidos.")
+        )) {
+            is AuthLoginResult.Success -> LoginResult.Success(result.user)
+            AuthLoginResult.PendingActivation -> LoginResult.Error("Conta pendente de ativação.")
+            AuthLoginResult.InvalidCredentials -> LoginResult.Error("E-mail ou senha inválidos.")
         }
     }
 }

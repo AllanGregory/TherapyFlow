@@ -10,5 +10,9 @@ data class Patient(
     val cpf: String,
     val birthDate: Long?,
     val address: String,
-    val notes: String
+    val notes: String,
+    val activationStatus: String = PatientActivationStatus.ACTIVE,
+    val activationCode: String? = null,
+    val activationCodeCreatedAt: Long? = null,
+    val activatedAt: Long? = null
 )

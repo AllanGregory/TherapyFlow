@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.therapyflow.ui.components.MaskedOutlinedTextField
 
 @Composable
 fun SettingsScreen(
@@ -142,12 +143,11 @@ private fun DefaultsCard(
                 label = { Text("Tempo padrão das sessões") },
                 singleLine = true
             )
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = defaultValue,
                 onValueChange = onDefaultValueChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Valor padrão") },
-                singleLine = true
+                label = "Valor padrão"
             )
             OutlinedTextField(
                 value = preferences,

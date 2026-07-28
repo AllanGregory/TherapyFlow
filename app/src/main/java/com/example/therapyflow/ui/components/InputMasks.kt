@@ -1,5 +1,8 @@
 package com.example.therapyflow.ui.components
 
+import com.example.therapyflow.domain.util.formatBrazilianPhone
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
+
 fun digitsOnly(value: String, maxLength: Int = Int.MAX_VALUE): String {
     return value.filter { it.isDigit() }.take(maxLength)
 }
@@ -25,24 +28,15 @@ fun maskTime(value: String): String {
 }
 
 fun maskPhone(value: String): String {
-    val digits = digitsOnly(value, 11)
-    return buildString {
-        if (digits.isNotEmpty()) append("(")
-        digits.take(2).forEach { append(it) }
-        if (digits.length >= 2) append(") ")
-        val number = digits.drop(2)
-        if (number.length <= 8) {
-            number.forEachIndexed { index, char ->
-                if (index == 4) append("-")
-                append(char)
-            }
-        } else {
-            number.forEachIndexed { index, char ->
-                if (index == 5) append("-")
-                append(char)
-            }
-        }
-    }
+    return formatPhone(value)
+}
+
+fun normalizePhone(value: String): String {
+    return normalizeBrazilianPhone(value)
+}
+
+fun formatPhone(value: String): String {
+    return formatBrazilianPhone(value)
 }
 
 fun maskMoney(value: String): String {

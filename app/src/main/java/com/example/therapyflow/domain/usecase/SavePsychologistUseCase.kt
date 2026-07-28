@@ -2,6 +2,7 @@ package com.example.therapyflow.domain.usecase
 
 import com.example.therapyflow.domain.model.Psychologist
 import com.example.therapyflow.domain.repository.PsychologistRepository
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 
 class SavePsychologistUseCase(
     private val psychologistRepository: PsychologistRepository
@@ -29,7 +30,7 @@ class SavePsychologistUseCase(
             workspaceId = workspaceId,
             name = normalizedName,
             email = email.trim(),
-            phone = phone.trim(),
+            phone = normalizeBrazilianPhone(phone),
             document = document.trim()
         )
 

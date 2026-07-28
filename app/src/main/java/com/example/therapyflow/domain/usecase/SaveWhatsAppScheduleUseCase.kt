@@ -3,6 +3,7 @@ package com.example.therapyflow.domain.usecase
 import com.example.therapyflow.domain.model.Patient
 import com.example.therapyflow.domain.model.WhatsAppSchedule
 import com.example.therapyflow.domain.repository.WhatsAppScheduleRepository
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -46,7 +47,7 @@ class SaveWhatsAppScheduleUseCase(
     }
 
     private fun normalizePhone(value: String): String {
-        return value.filter { it.isDigit() }
+        return normalizeBrazilianPhone(value)
     }
 
     private fun parseDate(value: String): Long? {

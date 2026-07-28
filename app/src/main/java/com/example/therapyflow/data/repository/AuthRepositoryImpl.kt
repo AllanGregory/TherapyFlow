@@ -1,19 +1,35 @@
 package com.example.therapyflow.data.repository
 
 import com.example.therapyflow.data.dao.UserDao
+import com.example.therapyflow.data.dao.PatientDao
 import com.example.therapyflow.data.entity.UserEntity
+import com.example.therapyflow.data.security.PasswordHasher
+import com.example.therapyflow.domain.model.PatientActivationStatus
 import com.example.therapyflow.domain.model.User
 import com.example.therapyflow.domain.model.UserRole
+import com.example.therapyflow.domain.repository.AuthLoginResult
 import com.example.therapyflow.domain.repository.AuthRepository
 
 class AuthRepositoryImpl(
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val patientDao: PatientDao
 ) : AuthRepository {
-    override suspend fun login(email: String, password: String): User? {
-        return userDao.findByCredentials(
-            email = email,
-            password = password
-        )?.toDomain()
+    override suspend fun login(email: String, password: String): AuthLoginResult {
+        val patient = patientDao.findByEmail(email)
+        if (patient?.activationStatus == PatientActivationStatus.PENDING) {
+            return AuthLoginResult.PendingActivation
+        }
+
+        val user = userDao.findByEmail(email) ?: return AuthLoginResult.InvalidCredentials
+        if (!PasswordHasher.verify(password = password, storedPassword = user.password)) {
+            return AuthLoginResult.InvalidCredentials
+        }
+
+        if (PasswordHasher.needsUpgrade(user.password)) {
+            userDao.updatePassword(user.id, PasswordHasher.hash(password))
+        }
+
+        return AuthLoginResult.Success(user.toDomain())
     }
 
     override suspend fun ensureDefaultUsers() {
@@ -33,21 +49,21 @@ class AuthRepositoryImpl(
                 workspaceId = DEFAULT_WORKSPACE_ID,
                 name = "Administrador",
                 email = "admin@therapyflow.com",
-                password = DEFAULT_PASSWORD,
+                password = PasswordHasher.hash(DEFAULT_PASSWORD),
                 role = UserRole.ADMIN
             ),
             UserEntity(
                 workspaceId = DEFAULT_WORKSPACE_ID,
                 name = "Paciente",
                 email = "paciente@therapyflow.com",
-                password = DEFAULT_PASSWORD,
+                password = PasswordHasher.hash(DEFAULT_PASSWORD),
                 role = UserRole.PATIENT
             ),
             UserEntity(
                 workspaceId = DEFAULT_WORKSPACE_ID,
                 name = "Psicologo",
                 email = "psicologo@therapyflow.com",
-                password = DEFAULT_PASSWORD,
+                password = PasswordHasher.hash(DEFAULT_PASSWORD),
                 role = UserRole.PSYCHOLOGIST
             )
         )

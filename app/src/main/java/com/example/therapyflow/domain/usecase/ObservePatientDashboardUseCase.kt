@@ -3,6 +3,7 @@ package com.example.therapyflow.domain.usecase
 import com.example.therapyflow.domain.model.Patient
 import com.example.therapyflow.domain.model.PatientDashboard
 import com.example.therapyflow.domain.model.SessionPaymentStatus
+import com.example.therapyflow.domain.model.SessionStatus
 import com.example.therapyflow.domain.model.TherapySession
 import com.example.therapyflow.domain.model.User
 import com.example.therapyflow.domain.repository.PatientRepository
@@ -33,6 +34,16 @@ class ObservePatientDashboardUseCase(
                 }
             }
         }
+    }
+
+    suspend fun confirmPresence(session: TherapySession) {
+        if (!canUpdatePresence(session)) return
+        therapySessionRepository.save(session.copy(status = SessionStatus.CONFIRMED))
+    }
+
+    suspend fun cancelPresence(session: TherapySession) {
+        if (!canUpdatePresence(session)) return
+        therapySessionRepository.save(session.copy(status = SessionStatus.CANCELED))
     }
 
     private fun findPatient(user: User, patients: List<Patient>): Patient? {
@@ -85,6 +96,11 @@ class ObservePatientDashboardUseCase(
             date = date,
             startMinute = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
         )
+    }
+
+    private fun canUpdatePresence(session: TherapySession): Boolean {
+        val currentMoment = currentAgendaMoment()
+        return session.date == currentMoment.date && session.startMinute > currentMoment.startMinute
     }
 
     private data class AgendaMoment(

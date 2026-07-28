@@ -5,6 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.therapyflow.domain.model.Patient
+import com.example.therapyflow.domain.model.PatientActivationStatus
 
 @Entity(
     tableName = "patients",
@@ -24,7 +25,8 @@ import com.example.therapyflow.domain.model.Patient
     ],
     indices = [
         Index(value = ["workspaceId"]),
-        Index(value = ["psychologistId"])
+        Index(value = ["psychologistId"]),
+        Index(value = ["activationCode"], unique = true)
     ]
 )
 data class PatientEntity(
@@ -38,7 +40,11 @@ data class PatientEntity(
     val cpf: String,
     val birthDate: Long?,
     val address: String,
-    val notes: String
+    val notes: String,
+    val activationStatus: String = PatientActivationStatus.ACTIVE,
+    val activationCode: String? = null,
+    val activationCodeCreatedAt: Long? = null,
+    val activatedAt: Long? = null
 ) {
     fun toDomain(): Patient {
         return Patient(
@@ -51,7 +57,11 @@ data class PatientEntity(
             cpf = cpf,
             birthDate = birthDate,
             address = address,
-            notes = notes
+            notes = notes,
+            activationStatus = activationStatus,
+            activationCode = activationCode,
+            activationCodeCreatedAt = activationCodeCreatedAt,
+            activatedAt = activatedAt
         )
     }
 }

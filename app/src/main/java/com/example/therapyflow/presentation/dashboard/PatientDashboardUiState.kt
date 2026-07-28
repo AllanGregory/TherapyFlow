@@ -10,5 +10,9 @@ data class PatientDashboardUiState(
     val sessionCount: Int = 0,
     val paidAmountInCents: Long = 0,
     val pendingAmountInCents: Long = 0,
-    val financialStatus: String = "Sem dados"
+    val financialStatus: String = "Sem dados",
+    val newPassword: String = "",
+    val newPasswordConfirmation: String = "",
+    val passwordMessage: String? = null,
+    val passwordErrorMessage: String? = null
 )

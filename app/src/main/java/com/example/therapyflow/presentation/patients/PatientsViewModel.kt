@@ -9,10 +9,12 @@ import com.example.therapyflow.domain.usecase.DeletePatientUseCase
 import com.example.therapyflow.domain.usecase.ObservePatientsUseCase
 import com.example.therapyflow.domain.usecase.ObservePsychologistsUseCase
 import com.example.therapyflow.domain.usecase.ObserveWorkspacesUseCase
+import com.example.therapyflow.domain.usecase.RegeneratePatientActivationCodeResult
+import com.example.therapyflow.domain.usecase.RegeneratePatientActivationCodeUseCase
 import com.example.therapyflow.domain.usecase.SavePatientResult
 import com.example.therapyflow.domain.usecase.SavePatientUseCase
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 import com.example.therapyflow.ui.components.maskDate
-import com.example.therapyflow.ui.components.maskPhone
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlinx.coroutines.Job
@@ -27,7 +29,8 @@ class PatientsViewModel(
     private val observePsychologistsUseCase: ObservePsychologistsUseCase,
     private val observePatientsUseCase: ObservePatientsUseCase,
     private val savePatientUseCase: SavePatientUseCase,
-    private val deletePatientUseCase: DeletePatientUseCase
+    private val deletePatientUseCase: DeletePatientUseCase,
+    private val regeneratePatientActivationCodeUseCase: RegeneratePatientActivationCodeUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PatientsUiState())
     val uiState: StateFlow<PatientsUiState> = _uiState.asStateFlow()
@@ -63,6 +66,7 @@ class PatientsViewModel(
                 psychologists = emptyList(),
                 patients = emptyList(),
                 editingPatient = null,
+                patientPendingActivationCodeRegeneration = null,
                 errorMessage = null
             )
         }
@@ -76,6 +80,7 @@ class PatientsViewModel(
                 selectedPsychologist = psychologist,
                 patients = emptyList(),
                 editingPatient = null,
+                patientPendingActivationCodeRegeneration = null,
                 errorMessage = null
             )
         }
@@ -88,7 +93,7 @@ class PatientsViewModel(
     }
 
     fun onPhoneChanged(value: String) {
-        _uiState.update { it.copy(phone = maskPhone(value), errorMessage = null) }
+        _uiState.update { it.copy(phone = normalizeBrazilianPhone(value), errorMessage = null) }
     }
 
     fun onCpfChanged(value: String) {
@@ -116,7 +121,7 @@ class PatientsViewModel(
             it.copy(
                 editingPatient = patient,
                 name = patient.name,
-                phone = maskPhone(patient.phone),
+                phone = normalizeBrazilianPhone(patient.phone),
                 cpf = patient.cpf,
                 email = patient.email,
                 address = patient.address,
@@ -161,6 +166,63 @@ class PatientsViewModel(
             deletePatientUseCase(patient)
             if (_uiState.value.editingPatient?.id == patient.id) {
                 clearForm()
+            }
+        }
+    }
+
+    fun requestActivationCodeRegeneration(patient: Patient) {
+        _uiState.update {
+            it.copy(
+                patientPendingActivationCodeRegeneration = patient,
+                generatedActivationCode = null,
+                successMessage = null,
+                errorMessage = null
+            )
+        }
+    }
+
+    fun cancelActivationCodeRegeneration() {
+        _uiState.update {
+            it.copy(
+                patientPendingActivationCodeRegeneration = null,
+                errorMessage = null
+            )
+        }
+    }
+
+    fun confirmActivationCodeRegeneration() {
+        val state = _uiState.value
+        val patient = state.patientPendingActivationCodeRegeneration ?: return
+        val selectedPsychologistId = state.selectedPsychologist?.id
+
+        viewModelScope.launch {
+            when (
+                val result = regeneratePatientActivationCodeUseCase(
+                    patientId = patient.id,
+                    accessiblePsychologistId = selectedPsychologistId
+                )
+            ) {
+                is RegeneratePatientActivationCodeResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            patientPendingActivationCodeRegeneration = null,
+                            generatedActivationCode = result.activationCode,
+                            successMessage = "Novo código de ativação gerado.",
+                            errorMessage = null
+                        )
+                    }
+                }
+
+                is RegeneratePatientActivationCodeResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            patientPendingActivationCodeRegeneration = null,
+                            generatedActivationCode = null,
+                            successMessage = null,
+                            errorMessage = result.message
+                        )
+                    }
+                }
             }
         }
     }
@@ -225,6 +287,8 @@ class PatientsViewModel(
                 address = "",
                 birthDate = "",
                 notes = "",
+                generatedActivationCode = null,
+                successMessage = null,
                 errorMessage = null
             )
         }

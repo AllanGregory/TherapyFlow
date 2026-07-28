@@ -4,19 +4,30 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.therapyflow.di.AppContainer
 import com.example.therapyflow.domain.model.User
 import com.example.therapyflow.domain.model.UserRole
 import com.example.therapyflow.presentation.dashboard.AdminDashboardScreen
 import com.example.therapyflow.presentation.dashboard.PatientDashboardScreen
 import com.example.therapyflow.presentation.dashboard.PatientDashboardViewModel
-import com.example.therapyflow.presentation.dashboard.PsychologistDashboardScreen
 import com.example.therapyflow.presentation.dashboard.PsychologistDashboardViewModel
 import com.example.therapyflow.presentation.financial.FinancialViewModel
 import com.example.therapyflow.presentation.login.LoginScreen
@@ -29,10 +40,12 @@ import com.example.therapyflow.presentation.settings.SettingsViewModel
 import com.example.therapyflow.presentation.sessions.SessionsViewModel
 import com.example.therapyflow.presentation.whatsapp.WhatsAppViewModel
 import com.example.therapyflow.presentation.workspace.WorkspaceViewModel
+import com.example.therapyflow.ui.components.TherapyFlowLogo
 import com.example.therapyflow.ui.theme.TherapyFlowTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -51,7 +64,8 @@ class MainActivity : ComponentActivity() {
                 val loginViewModel = remember {
                     LoginViewModel(
                         loginUseCase = appContainer.loginUseCase,
-                        seedLoginUsersUseCase = appContainer.seedLoginUsersUseCase
+                        seedLoginUsersUseCase = appContainer.seedLoginUsersUseCase,
+                        activatePatientAccountUseCase = appContainer.activatePatientAccountUseCase
                     )
                 }
                 val pixViewModel = remember {
@@ -73,43 +87,53 @@ class MainActivity : ComponentActivity() {
                     }
 
                     else -> {
-                        when (user.role) {
-                            UserRole.ADMIN -> AdminDashboardRoute(
-                                user = user,
-                                appContainer = appContainer,
-                                pixViewModel = pixViewModel,
-                                settingsViewModel = settingsViewModel
-                            )
-                            UserRole.PSYCHOLOGIST -> {
-                                val psychologistDashboardViewModel = remember(user.id) {
-                                    PsychologistDashboardViewModel(
-                                        user = user,
-                                        observePsychologistsUseCase = appContainer.observePsychologistsUseCase,
-                                        observePsychologistDashboardUseCase = appContainer.observePsychologistDashboardUseCase
-                                    )
-                                }
-
-                                PsychologistDashboardScreen(viewModel = psychologistDashboardViewModel)
+                        AuthenticatedScaffold(
+                            onLogout = {
+                                authenticatedUser = null
+                                loginViewModel.logout()
                             }
-                            UserRole.PATIENT -> {
-                                val patientDashboardViewModel = remember(user.id) {
-                                    PatientDashboardViewModel(
-                                        user = user,
-                                        observePatientDashboardUseCase = appContainer.observePatientDashboardUseCase
+                        ) { modifier ->
+                            when (user.role) {
+                                UserRole.ADMIN -> AdminDashboardRoute(
+                                    user = user,
+                                    appContainer = appContainer,
+                                    pixViewModel = pixViewModel,
+                                    settingsViewModel = settingsViewModel,
+                                    canManageClinic = true,
+                                    modifier = modifier
+                                )
+                                UserRole.PSYCHOLOGIST -> AdminDashboardRoute(
+                                    user = user,
+                                    appContainer = appContainer,
+                                    pixViewModel = pixViewModel,
+                                    settingsViewModel = settingsViewModel,
+                                    canManageClinic = false,
+                                    modifier = modifier
+                                )
+                                UserRole.PATIENT -> {
+                                    val patientDashboardViewModel = remember(user.id) {
+                                        PatientDashboardViewModel(
+                                            user = user,
+                                            observePatientDashboardUseCase = appContainer.observePatientDashboardUseCase,
+                                            changePatientPasswordUseCase = appContainer.changePatientPasswordUseCase
+                                        )
+                                    }
+
+                                    PatientDashboardScreen(
+                                        viewModel = patientDashboardViewModel,
+                                        pixViewModel = pixViewModel,
+                                        modifier = modifier
                                     )
                                 }
-
-                                PatientDashboardScreen(
-                                    viewModel = patientDashboardViewModel,
-                                    pixViewModel = pixViewModel
+                                else -> AdminDashboardRoute(
+                                    user = user,
+                                    appContainer = appContainer,
+                                    pixViewModel = pixViewModel,
+                                    settingsViewModel = settingsViewModel,
+                                    canManageClinic = false,
+                                    modifier = modifier
                                 )
                             }
-                            else -> AdminDashboardRoute(
-                                user = user,
-                                appContainer = appContainer,
-                                pixViewModel = pixViewModel,
-                                settingsViewModel = settingsViewModel
-                            )
                         }
                     }
                 }
@@ -123,8 +147,17 @@ private fun AdminDashboardRoute(
     user: User,
     appContainer: AppContainer,
     pixViewModel: PixViewModel,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    canManageClinic: Boolean,
+    modifier: Modifier = Modifier
 ) {
+    val psychologistDashboardViewModel = remember(user.id) {
+        PsychologistDashboardViewModel(
+            user = user,
+            observePsychologistsUseCase = appContainer.observePsychologistsUseCase,
+            observePsychologistDashboardUseCase = appContainer.observePsychologistDashboardUseCase
+        )
+    }
     val workspaceViewModel = remember {
         WorkspaceViewModel(
             observeWorkspacesUseCase = appContainer.observeWorkspacesUseCase,
@@ -141,7 +174,8 @@ private fun AdminDashboardRoute(
             observePsychologistsUseCase = appContainer.observePsychologistsUseCase,
             observePatientsUseCase = appContainer.observePatientsUseCase,
             savePatientUseCase = appContainer.savePatientUseCase,
-            deletePatientUseCase = appContainer.deletePatientUseCase
+            deletePatientUseCase = appContainer.deletePatientUseCase,
+            regeneratePatientActivationCodeUseCase = appContainer.regeneratePatientActivationCodeUseCase
         )
     }
     val sessionsViewModel = remember {
@@ -204,6 +238,7 @@ private fun AdminDashboardRoute(
 
     AdminDashboardScreen(
         user = user,
+        psychologistDashboardViewModel = psychologistDashboardViewModel,
         workspaceViewModel = workspaceViewModel,
         patientsViewModel = patientsViewModel,
         sessionsViewModel = sessionsViewModel,
@@ -212,6 +247,42 @@ private fun AdminDashboardRoute(
         pixViewModel = pixViewModel,
         whatsAppViewModel = whatsAppViewModel,
         reportsViewModel = reportsViewModel,
-        settingsViewModel = settingsViewModel
+        settingsViewModel = settingsViewModel,
+        canManageClinic = canManageClinic,
+        modifier = modifier
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AuthenticatedScaffold(
+    onLogout: () -> Unit,
+    content: @Composable (Modifier) -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    TherapyFlowLogo(
+                        modifier = Modifier
+                            .size(width = 90.dp, height = 60.dp),
+                        horizontal = false
+                    )
+                },
+                actions = {
+                    TextButton(onClick = onLogout) {
+                        Text("Sair")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            content(Modifier)
+        }
+    }
 }

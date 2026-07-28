@@ -33,6 +33,7 @@ import com.example.therapyflow.domain.model.Psychologist
 import com.example.therapyflow.domain.model.SessionStatus
 import com.example.therapyflow.domain.model.TherapySession
 import com.example.therapyflow.domain.model.Workspace
+import com.example.therapyflow.ui.components.MaskedOutlinedTextField
 import com.example.therapyflow.ui.components.SelectorCard
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -189,21 +190,19 @@ private fun SessionForm(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = uiState.date,
                 onValueChange = onDateChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Data") },
-                placeholder = { Text("dd/MM/aaaa") },
-                singleLine = true
+                label = "Data",
+                placeholder = "dd/MM/aaaa"
             )
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = uiState.time,
                 onValueChange = onTimeChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Hora") },
-                placeholder = { Text("HH:mm") },
-                singleLine = true
+                label = "Hora",
+                placeholder = "HH:mm"
             )
             OutlinedTextField(
                 value = uiState.duration,
@@ -212,13 +211,12 @@ private fun SessionForm(
                 label = { Text("Duração em minutos") },
                 singleLine = true
             )
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = uiState.price,
                 onValueChange = onPriceChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Valor") },
-                placeholder = { Text("150,00") },
-                singleLine = true
+                label = "Valor",
+                placeholder = "150,00"
             )
             ExposedDropdownMenuBox(
                 expanded = statusExpanded,

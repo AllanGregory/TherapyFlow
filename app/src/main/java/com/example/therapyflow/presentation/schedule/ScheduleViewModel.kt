@@ -92,8 +92,22 @@ class ScheduleViewModel(
         _uiState.value.selectedPsychologist?.let { observeAgenda(it.id) }
     }
 
-    fun onAvailabilityWeekdayChanged(value: String) {
-        _uiState.update { it.copy(availabilityWeekday = value, errorMessage = null) }
+    fun toggleAvailabilityWeekday(weekday: Int) {
+        if (weekday !in 1..7) return
+
+        _uiState.update { state ->
+            val selectedWeekdays = state.selectedAvailabilityWeekdays
+            val nextSelectedWeekdays = if (weekday in selectedWeekdays) {
+                selectedWeekdays - weekday
+            } else {
+                selectedWeekdays + weekday
+            }
+
+            state.copy(
+                selectedAvailabilityWeekdays = nextSelectedWeekdays,
+                errorMessage = null
+            )
+        }
     }
 
     fun onAvailabilityStartChanged(value: String) {
@@ -125,19 +139,32 @@ class ScheduleViewModel(
         val psychologistId = state.selectedPsychologist?.id ?: 0
 
         viewModelScope.launch {
-            when (
-                val result = saveAvailabilityUseCase(
-                    psychologistId = psychologistId,
-                    weekday = state.availabilityWeekday,
-                    startTime = state.availabilityStart,
-                    endTime = state.availabilityEnd,
-                    duration = state.availabilityDuration,
-                    currentAvailability = null
-                )
-            ) {
-                SaveAvailabilityResult.Success -> _uiState.update { it.copy(errorMessage = null) }
-                is SaveAvailabilityResult.Error -> _uiState.update { it.copy(errorMessage = result.message) }
+            if (state.selectedAvailabilityWeekdays.isEmpty()) {
+                _uiState.update { it.copy(errorMessage = "Selecione pelo menos um dia da semana.") }
+                return@launch
             }
+
+            val orderedWeekdays = state.selectedAvailabilityWeekdays.sorted()
+            for (weekday in orderedWeekdays) {
+                when (
+                    val result = saveAvailabilityUseCase(
+                        psychologistId = psychologistId,
+                        weekday = weekday.toString(),
+                        startTime = state.availabilityStart,
+                        endTime = state.availabilityEnd,
+                        duration = state.availabilityDuration,
+                        currentAvailability = null
+                    )
+                ) {
+                    SaveAvailabilityResult.Success -> Unit
+                    is SaveAvailabilityResult.Error -> {
+                        _uiState.update { it.copy(errorMessage = result.message) }
+                        return@launch
+                    }
+                }
+            }
+
+            _uiState.update { it.copy(errorMessage = null) }
         }
     }
 

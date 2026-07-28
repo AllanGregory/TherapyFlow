@@ -16,8 +16,8 @@ import com.example.therapyflow.domain.usecase.ObserveWhatsAppSchedulesUseCase
 import com.example.therapyflow.domain.usecase.ObserveWorkspacesUseCase
 import com.example.therapyflow.domain.usecase.SaveWhatsAppScheduleResult
 import com.example.therapyflow.domain.usecase.SaveWhatsAppScheduleUseCase
+import com.example.therapyflow.domain.util.normalizeBrazilianPhone
 import com.example.therapyflow.ui.components.maskDate
-import com.example.therapyflow.ui.components.maskPhone
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,7 +99,7 @@ class WhatsAppViewModel(
             it.copy(
                 selectedPatient = patient,
                 manualPatientName = patient.name,
-                manualPhone = maskPhone(patient.phone),
+                manualPhone = normalizeBrazilianPhone(patient.phone),
                 errorMessage = null,
                 successMessage = null
             )
@@ -113,7 +113,7 @@ class WhatsAppViewModel(
     }
 
     fun onManualPhoneChanged(value: String) {
-        _uiState.update { it.copy(manualPhone = maskPhone(value), selectedPatient = null) }
+        _uiState.update { it.copy(manualPhone = normalizeBrazilianPhone(value), selectedPatient = null) }
         rebuildDrafts()
     }
 

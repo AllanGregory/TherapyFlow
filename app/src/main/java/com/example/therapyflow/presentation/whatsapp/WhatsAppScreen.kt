@@ -30,6 +30,9 @@ import com.example.therapyflow.domain.model.Psychologist
 import com.example.therapyflow.domain.model.WhatsAppSchedule
 import com.example.therapyflow.domain.model.Workspace
 import com.example.therapyflow.domain.usecase.WhatsAppMessageDraft
+import com.example.therapyflow.domain.util.formatBrazilianPhone
+import com.example.therapyflow.ui.components.MaskedOutlinedTextField
+import com.example.therapyflow.ui.components.PhoneOutlinedTextField
 import com.example.therapyflow.ui.components.whatsappPhone
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
@@ -212,12 +215,12 @@ private fun IndividualMessageSection(
                 label = { Text("Paciente") },
                 singleLine = true
             )
-            OutlinedTextField(
+            PhoneOutlinedTextField(
                 value = phone,
                 onValueChange = onPhoneChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Telefone") },
-                singleLine = true
+                label = "Telefone",
+                placeholder = "(00) 00000-0000"
             )
             OutlinedTextField(
                 value = message,
@@ -252,12 +255,12 @@ private fun ScheduleSection(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(text = "Agendamento", style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(
+            MaskedOutlinedTextField(
                 value = date,
                 onValueChange = onDateChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Data de envio") },
-                singleLine = true
+                label = "Data de envio",
+                placeholder = "dd/MM/aaaa"
             )
             OutlinedTextField(
                 value = message,
@@ -374,6 +377,11 @@ private fun ScheduleRow(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(text = schedule.patientName, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = formatBrazilianPhone(schedule.phone).ifBlank { "Telefone não informado" },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 text = "${dateFormat.format(schedule.scheduledDate)} - ${schedule.recurrence}",
                 style = MaterialTheme.typography.bodySmall,

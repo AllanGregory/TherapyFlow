@@ -23,6 +23,9 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE email = :email AND password = :password LIMIT 1")
     suspend fun findByCredentials(email: String, password: String): UserEntity?
 
+    @Query("UPDATE users SET password = :password WHERE id = :id")
+    suspend fun updatePassword(id: Long, password: String)
+
     @Query("SELECT COUNT(*) FROM users")
     suspend fun countUsers(): Int
 
