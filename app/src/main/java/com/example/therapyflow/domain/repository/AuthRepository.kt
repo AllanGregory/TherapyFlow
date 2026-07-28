@@ -4,5 +4,5 @@ import com.example.therapyflow.domain.model.User
 
 interface AuthRepository {
     suspend fun login(email: String, password: String): User?
-    suspend fun ensureDefaultUser()
+    suspend fun ensureDefaultUsers()
 }

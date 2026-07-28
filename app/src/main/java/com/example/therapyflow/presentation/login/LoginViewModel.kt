@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.therapyflow.domain.usecase.LoginResult
 import com.example.therapyflow.domain.usecase.LoginUseCase
+import com.example.therapyflow.domain.usecase.SeedLoginUsersUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,14 +13,14 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
-    private val seedDefaultUser: suspend () -> Unit
+    private val seedLoginUsersUseCase: SeedLoginUsersUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            seedDefaultUser()
+            seedLoginUsersUseCase()
         }
     }
 
@@ -28,7 +29,8 @@ class LoginViewModel(
             it.copy(
                 email = email,
                 errorMessage = null,
-                successMessage = null
+                successMessage = null,
+                authenticatedUser = null
             )
         }
     }
@@ -38,7 +40,8 @@ class LoginViewModel(
             it.copy(
                 password = password,
                 errorMessage = null,
-                successMessage = null
+                successMessage = null,
+                authenticatedUser = null
             )
         }
     }
@@ -51,18 +54,20 @@ class LoginViewModel(
                 it.copy(
                     isLoading = true,
                     errorMessage = null,
-                    successMessage = null
+                    successMessage = null,
+                    authenticatedUser = null
                 )
             }
 
-            seedDefaultUser()
+            seedLoginUsersUseCase()
 
             when (val result = loginUseCase(currentState.email, currentState.password)) {
                 is LoginResult.Success -> {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            successMessage = "Bem-vindo, ${result.user.name}."
+                            successMessage = "Bem-vindo, ${result.user.name}.",
+                            authenticatedUser = result.user
                         )
                     }
                 }

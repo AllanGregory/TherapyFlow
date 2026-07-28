@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,11 +27,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.therapyflow.domain.model.User
 import com.example.therapyflow.ui.theme.TherapyFlowTheme
 
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
+    onLoginSuccess: (User) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -40,6 +43,7 @@ fun LoginScreen(
         onEmailChanged = viewModel::onEmailChanged,
         onPasswordChanged = viewModel::onPasswordChanged,
         onLoginClick = viewModel::onLoginClick,
+        onLoginSuccess = onLoginSuccess,
         modifier = modifier
     )
 }
@@ -50,8 +54,13 @@ private fun LoginContent(
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
     onLoginClick: () -> Unit,
+    onLoginSuccess: (User) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    LaunchedEffect(uiState.authenticatedUser) {
+        uiState.authenticatedUser?.let(onLoginSuccess)
+    }
+
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -65,7 +74,7 @@ private fun LoginContent(
                 style = MaterialTheme.typography.headlineMedium
             )
             Text(
-                text = "Acesse sua clinica",
+                text = "Acesse sua clínica",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -141,7 +150,7 @@ private fun LoginContent(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "MVP local: admin@therapyflow.com / 123456",
+                text = "Admin: admin@therapyflow.com / 123456\nPsicólogo: psicologo@therapyflow.com / 123456\nPaciente: paciente@therapyflow.com / 123456",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -157,7 +166,8 @@ private fun LoginContentPreview() {
             uiState = LoginUiState(),
             onEmailChanged = {},
             onPasswordChanged = {},
-            onLoginClick = {}
+            onLoginClick = {},
+            onLoginSuccess = {}
         )
     }
 }

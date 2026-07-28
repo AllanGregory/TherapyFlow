@@ -6,15 +6,21 @@
 
 ---
 
+## Sprint 0.1
+
+[x] Banco de Dados
+
+---
+
 ## Sprint 1
 
-[ ] Login
+[x] Login
 
 ---
 
 ## Sprint 2
 
-[ ] Workspace
+[x] Workspace
 
 ---
 
@@ -26,46 +32,82 @@
 
 ## Sprint 4
 
-[ ] Pacientes
+[x] Pacientes
 
 ---
 
 ## Sprint 5
 
-[ ] Agenda
+[x] Agenda
 
 ---
 
 ## Sprint 6
 
-[ ] Sessões
+[x] Sessões
 
 ---
 
 ## Sprint 7
 
-[ ] Dashboard Psicólogo
+[x] Dashboard Psicólogo
 
 ---
 
 ## Sprint 8
 
-[ ] Dashboard Paciente
+[x] Dashboard Paciente
 
 ---
 
 ## Sprint 9
 
-[ ] Financeiro
+[x] Financeiro
 
 ---
 
 ## Sprint 10
 
-[ ] PIX
+[x] PIX
 
 ---
 
 ## Sprint 11
 
-[ ] CSV
+[x] CSV
+
+---
+
+## Sprint 12
+
+[x] WhatsApp
+
+---
+
+## Sprint 13
+
+[x] Relatorios
+
+---
+
+## Sprint 14
+
+[x] Graficos
+
+---
+
+## Sprint 15
+
+[x] Configuracoes
+
+---
+
+## Sprint 16
+
+[x] Polimento MVP
+
+---
+
+## Sprint 17
+
+[x] Correções UX e Máscaras

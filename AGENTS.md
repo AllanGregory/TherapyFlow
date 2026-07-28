@@ -133,18 +133,67 @@ Caso alguma biblioteca utilize KAPT, justificar antes de implementar.
 
 ## Infraestrutura
 
-É permitido alterar arquivos Gradle SOMENTE quando:
+O projeto Android já foi criado pelo Android Studio e está funcionando.
 
-- existir erro de sincronização;
-- existir erro de compilação;
-- houver incompatibilidade de versões.
+Nunca recrie o projeto.
 
-Nestes casos:
+Nunca substitua arquivos de infraestrutura sem necessidade.
 
-Explique antes da alteração:
+Arquivos protegidos:
 
-- o problema;
-- a solução;
-- os arquivos alterados.
+- settings.gradle.kts
+- build.gradle.kts (raiz)
+- app/build.gradle.kts
+- gradle/libs.versions.toml
+- gradle.properties
+- gradle-wrapper.properties
+- AndroidManifest.xml
+- MainActivity.kt
 
-Após corrigir, informe exatamente o que foi modificado.
+Caso alguma alteração seja realmente necessária:
+
+- explique o motivo;
+- explique o impacto;
+- aguarde autorização.
+
+Exceto quando for necessário corrigir incompatibilidades de Gradle, Kotlin, AGP ou Room/KSP.
+
+Nestes casos, explique primeiro o problema e depois realize a correção.
+
+--------------------------------
+
+## Kotlin
+
+Utilizar KSP.
+
+Nunca utilizar KAPT.
+
+--------------------------------
+
+## Build
+
+Nunca executar:
+
+- emulator
+- installDebug
+- assembleDebug
+- assembleRelease
+- bundleRelease
+
+É permitido executar apenas:
+
+- compileDebugKotlin
+- compileDebugJavaWithJavac
+- tasks
+
+quando necessário para validar configuração.
+
+--------------------------------
+
+## Git
+
+Nunca executar comandos Git.
+
+Nunca criar commits.
+
+Nunca alterar branches.
